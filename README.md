@@ -31,3 +31,7 @@ Sintassi JavaScript verificata con `node --check`. Non è stato eseguito un coll
 - Prezzo unitario normalizzato per litro, kg o pezzo usando il contenuto totale della confezione.
 - Foto prodotto opzionale nei cataloghi Amazon, supermercati e prodotti generali; immagini ridimensionate e conservate nel database locale.
 - Il confronto Amazon/MD usa unità normalizzate quando quantità e unità sono inserite.
+
+
+## Versione 8
+- Corretto il selettore immagini: rimosso l'attributo `capture` che su iPhone poteva aprire direttamente la fotocamera e impedire la scelta dalla galleria. Ora iOS può proporre Libreria Foto, Scatta foto o File.

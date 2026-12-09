@@ -67,8 +67,8 @@ function comparePage(){
 }
 
 function imagePicker(x){
- const preview=x.imageData?`<img class="product-photo-preview" src="${x.imageData}" alt="Foto prodotto">`:'<div class="photo-placeholder">＋ Aggiungi una foto del prodotto</div>';
- return `<div class="field full"><label>Foto prodotto (facoltativa)</label><label class="photo-picker">${preview}<input type="file" id="productImageFile" accept="image/*" capture="environment"></label><small class="muted">Scatta una foto o scegli un'immagine dalla galleria. L'immagine viene ridimensionata per occupare meno spazio.</small></div>`;
+ const preview=x.imageData?`<img class="product-photo-preview" src="${x.imageData}" alt="Foto prodotto">`:'<div class="photo-placeholder">＋ Scegli dalla galleria o scatta una foto</div>';
+ return `<div class="field full"><label>Foto prodotto (facoltativa)</label><label class="photo-picker">${preview}<input type="file" id="productImageFile" accept="image/*"></label><small class="muted">Toccando il pulsante puoi scegliere una foto dalla libreria Foto, da File oppure scattarne una nuova. L'immagine viene ridimensionata per occupare meno spazio.</small></div>`;
 }
 async function readProductImage(existing){
  const file=$('#productImageFile')?.files?.[0];if(!file)return existing||'';
