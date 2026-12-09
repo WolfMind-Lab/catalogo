@@ -33,30 +33,36 @@ function supermarketsPage(){
  <div class="list">${rows.map(x=>{const ps=state.marketPrices.filter(y=>y.marketProductId===x.id);const stores=[...new Set(ps.map(y=>y.store))];return `<div class="card"><strong>${esc(x.name)}</strong><small class="muted">${esc(x.brand||'')} · ${esc(x.format||'')} · EAN ${esc(x.ean||'—')}</small>${x.fragrance?`<small class="muted">Fragranza / variante: ${esc(x.fragrance)}</small>`:''}${stores.length?stores.map(st=>{const rec=ps.filter(y=>y.store===st).sort((a,b)=>b.date.localeCompare(a.date));const f=rec.find(y=>!y.promo),pr=rec.find(y=>y.promo);return `<div class="row"><span><b>${esc(st)}</b><small class="muted">Pieno ${f?money(f.price)+' · '+f.date:'—'}<br>Offerta ${pr?money(pr.price)+' · '+pr.date:'—'}</small></span><b>${pr?money(pr.price):f?money(f.price):''}</b></div>`}).join(''):'<small class="muted">Nessun prezzo ancora registrato</small>'}<div class="row"><button class="btn secondary small" data-action="market-prices" data-id="${x.id}">＋ Registra prezzo</button><button class="btn ghost small" data-action="edit-market-product" data-id="${x.id}">Modifica prodotto</button></div></div>`}).join('')||empty('Il catalogo supermercati è vuoto. Aggiungi un prodotto per iniziare.')}</div>`;
 }
 function comparePage(){
+ const valid=(v)=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v))&&Number(v)>0;
+ const latest=(arr)=>arr.sort((x,y)=>String(y.date).localeCompare(String(x.date)))[0]||null;
  const rows=state.amazonItems.map(a=>{
   const m=state.marketProducts.find(x=>x.id===a.linkedMarketProductId)||state.marketProducts.find(x=>a.ean&&x.ean&&x.ean===a.ean);
   const ps=m?state.marketPrices.filter(x=>x.marketProductId===m.id&&x.store.toLowerCase()==='md'):[];
-  const latest=(arr)=>arr.sort((x,y)=>String(y.date).localeCompare(String(x.date)))[0]||null;
-  const full=latest(ps.filter(x=>!x.promo)),promo=latest(ps.filter(x=>x.promo));
+  const full=latest(ps.filter(x=>!x.promo&&valid(x.price))),promo=latest(ps.filter(x=>x.promo&&valid(x.price)));
   const q=Math.max(1,num(a.packQty)||1),ship=num(a.shipping);
-  const one=a.oneTimePrice!==''&&a.oneTimePrice!=null?(num(a.oneTimePrice)+ship)/q:null;
-  const sub=a.subscribePrice!==''&&a.subscribePrice!=null?(num(a.subscribePrice)+ship)/q:null;
-  const mf=full?num(full.price)/Math.max(1,num(full.quantity)||1):null;
-  const mp=promo?num(promo.price)/Math.max(1,num(promo.quantity)||1):null;
-  const offer=a.offerPrice!==''&&a.offerPrice!=null?(num(a.offerPrice)+ship)/q:null;
-  const opts=[{label:'Amazon · offerta',unit:offer,total:a.offerPrice!==''&&a.offerPrice!=null?num(a.offerPrice)+ship:null,note:'Prezzo promozionale',kind:'offer'},{label:'Amazon · una tantum',unit:one,total:a.oneTimePrice!==''&&a.oneTimePrice!=null?num(a.oneTimePrice)+ship:null,note:'Acquisto singolo',kind:'amazon'},{label:'Amazon · Iscriviti e Risparmia',unit:sub,total:a.subscribePrice!==''&&a.subscribePrice!=null?num(a.subscribePrice)+ship:null,note:'Prezzo con abbonamento',kind:'subscribe'},{label:'MD · prezzo pieno',unit:mf,total:mf==null?null:mf*q,note:full?`Rilevato ${full.date}`:'Non rilevato',kind:'full'},{label:'MD · prezzo in offerta',unit:mp,total:mp==null?null:mp*q,note:promo?`Rilevato ${promo.date}`:'Non rilevato',kind:'promo'}].filter(x=>x.unit!=null);
-  const cheapest=opts.length?opts.reduce((a,b)=>a.unit<=b.unit?a:b):null;
+  const unit=(v)=>valid(v)?(Number(v)+ship)/q:null;
+  const one=unit(a.oneTimePrice),sub=unit(a.subscribePrice),offer=unit(a.offerPrice);
+  const mf=full?Number(full.price)/Math.max(1,num(full.quantity)||1):null;
+  const mp=promo?Number(promo.price)/Math.max(1,num(promo.quantity)||1):null;
+  const opts=[
+   {label:'Amazon · offerta',unit:offer,total:offer==null?null:Number(a.offerPrice)+ship,note:'Prezzo promozionale',kind:'offer'},
+   {label:'Amazon · una tantum',unit:one,total:one==null?null:Number(a.oneTimePrice)+ship,note:'Acquisto singolo',kind:'amazon'},
+   {label:'Amazon · Iscriviti e Risparmia',unit:sub,total:sub==null?null:Number(a.subscribePrice)+ship,note:'Prezzo con abbonamento',kind:'subscribe'},
+   {label:'MD · prezzo pieno',unit:valid(mf)?mf:null,total:valid(mf)?mf*q:null,note:full?`Rilevato ${full.date}`:'Non rilevato',kind:'full'},
+   {label:'MD · prezzo in offerta',unit:valid(mp)?mp:null,total:valid(mp)?mp*q:null,note:promo?`Rilevato ${promo.date}`:'Non rilevato',kind:'promo'}
+  ].filter(x=>x.unit!=null&&x.unit>0);
+  const cheapest=opts.length?opts.reduce((x,y)=>x.unit<=y.unit?x:y):null;
   return {a,m,q,one,sub,offer,mf,mp,full,promo,opts,cheapest};
  });
  return `${title('Confronto prezzi','Il costo per singola unità, senza ripetizioni')}
- <div class="notice">Tutti i valori sono normalizzati per unità. I totali equivalenti si riferiscono alla confezione Amazon. Controlla sempre che formato e contenuto siano uguali.</div>
+ <div class="notice">Sono mostrati soltanto i prezzi effettivamente registrati. I campi vuoti o pari a zero non vengono considerati nelle classifiche né nei calcoli. Verifica sempre che formato e contenuto siano equivalenti.</div>
  <div class="list">${rows.map(r=>`<div class="card compare-card">
-  <div class="compare-head"><div><strong>${esc(r.a.name)}</strong><small class="muted">${esc(r.a.brand||'')} · ${r.q} ${esc(r.a.unitLabel||'pezzi')} per confezione${r.a.fragrance?' · '+esc(r.a.fragrance):''}</small></div>${r.cheapest?`<span class="pill success-pill">Più basso: ${money(r.cheapest.unit)}/unità</span>`:''}</div>
+  <div class="compare-head"><div><strong>${esc(r.a.name)}</strong><small class="muted">${esc(r.a.brand||'')} · ${r.q} ${esc(r.a.unitLabel||'pezzi')} per confezione${r.a.fragrance?' · '+esc(r.a.fragrance):''}</small></div>${r.cheapest?`<span class="pill success-pill">${r.opts.length>1?'Prezzo più basso':'Prezzo disponibile'}: ${money(r.cheapest.unit)}/unità</span>`:`<span class="pill">Prezzi non disponibili</span>`}</div>
   <div class="compare-table">
-   ${r.opts.map(o=>`<div class="compare-line ${r.cheapest===o?'is-best':''}"><div><b>${esc(o.label)}</b><small>${esc(o.note)}</small></div><div class="compare-values"><b>${money(o.unit)}<small>/unità</small></b><small>${o.total==null?'':money(o.total)+' / confezione'}</small></div></div>`).join('')}
+   ${r.opts.map(o=>`<div class="compare-line ${r.cheapest===o&&r.opts.length>1?'is-best':''}"><div><b>${esc(o.label)}</b><small>${esc(o.note)}</small></div><div class="compare-values"><b>${money(o.unit)}<small>/unità</small></b><small>${o.total==null?'':money(o.total)+' / confezione'}</small></div></div>`).join('')||'<div class="empty-state">Non ci sono ancora prezzi validi da confrontare.</div>'}
   </div>
-  ${r.one!=null&&r.sub!=null?`<div class="compare-insight">Iscriviti e Risparmia: <b>${money((r.one-r.sub)*r.q)}</b> in meno per confezione rispetto all'acquisto una tantum.</div>`:''}
-  <details class="compare-details"><summary>Dettagli e confronto con MD</summary><div class="details-body"><p><b>Amazon</b><br>Offerta: ${r.a.offerPrice?money(r.a.offerPrice):'—'} · Una tantum: ${r.a.oneTimePrice?money(r.a.oneTimePrice):'—'} · Iscriviti e Risparmia: ${r.a.subscribePrice?money(r.a.subscribePrice):'—'} · Spedizione: ${money(r.a.shipping)}</p><p><b>MD</b><br>Prezzo pieno: ${r.full?money(r.full.price)+' ('+r.full.date+')':'non registrato'}<br>Prezzo promozionale: ${r.promo?money(r.promo.price)+' ('+r.promo.date+')':'non registrato'}</p><p><b>Prodotto associato:</b> ${r.m?esc(r.m.name):'nessuno'}</p><button class="btn secondary small" data-action="link-amazon" data-id="${r.a.id}">Associa / modifica prodotto MD</button></div></details>
+  ${r.one!=null&&r.sub!=null&&r.one>0&&r.sub>0?`<div class="compare-insight">Iscriviti e Risparmia: <b>${money((r.one-r.sub)*r.q)}</b> ${r.one>=r.sub?'in meno':'in più'} per confezione rispetto all'acquisto una tantum.</div>`:''}
+  <details class="compare-details"><summary>Dettagli e confronto con MD</summary><div class="details-body"><p><b>Amazon</b><br>Offerta: ${valid(r.a.offerPrice)?money(r.a.offerPrice):'Non inserita'} · Una tantum: ${valid(r.a.oneTimePrice)?money(r.a.oneTimePrice):'Non disponibile'} · Iscriviti e Risparmia: ${valid(r.a.subscribePrice)?money(r.a.subscribePrice):'Non disponibile'} · Spedizione: ${money(r.a.shipping)}</p><p><b>MD</b><br>Prezzo pieno: ${r.full?money(r.full.price)+' ('+r.full.date+')':'non registrato'}<br>Prezzo promozionale: ${r.promo?money(r.promo.price)+' ('+r.promo.date+')':'non registrato'}</p><p><b>Prodotto associato:</b> ${r.m?esc(r.m.name):'nessuno'}</p><button class="btn secondary small" data-action="link-amazon" data-id="${r.a.id}">Associa / modifica prodotto MD</button></div></details>
  </div>`).join('')||empty('Aggiungi prima un prodotto al catalogo Amazon.')}</div>`;
 }
 function openAmazon(id){
