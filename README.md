@@ -1,55 +1,42 @@
 # Catalogo Pro — Acquisti e Rivendita
 
-PWA mobile-first in italiano, progettata per catalogo prodotti, rilevazioni prezzi, acquisti, magazzino, vendite, report e backup.
+PWA mobile-first in italiano, con catalogo Amazon separato dal catalogo dei supermercati e confronto dei prezzi.
 
-## Avvio
-
-Per testarla in locale, dalla cartella del progetto avvia un server statico, ad esempio:
+## Avvio locale
 
 ```bash
 python -m http.server 8080
 ```
 
-Apri `http://localhost:8080` nel browser. Per installarla su iPhone, pubblica la cartella su un hosting HTTPS e usa Safari → Condividi → Aggiungi alla schermata Home.
+Apri `http://localhost:8080`. Per installarla su iPhone, pubblica la cartella su hosting HTTPS e usa Safari → Condividi → Aggiungi alla schermata Home.
 
-## Cataloghi distinti e confronto Amazon / supermercati
+## Catalogo Amazon
 
-- Catalogo Amazon separato: nome, marca, formato, EAN, prezzo ordinario, prezzo in offerta, spedizione e link.
-- Catalogo supermercati separato: anagrafica prodotto indipendente dalle rilevazioni prezzo.
-- Più rilevazioni per prodotto e supermercato, distinguendo prezzo ordinario e promozionale, con data, fonte e validità dell'offerta.
-- Associazione manuale tra prodotto Amazon e prodotto corrispondente nel catalogo supermercati.
-- Confronto Amazon / MD che mostra il costo effettivo Amazon (prezzo scelto + spedizione) contro l'ultima rilevazione MD ordinaria e promozionale, con date e differenze.
-- Il confronto non inventa prezzi aggiornati: usa soltanto rilevazioni inserite e datate.
+Ogni articolo registra separatamente:
+- prezzo ordinario Amazon;
+- prezzo per acquisto una tantum;
+- prezzo con Iscriviti e Risparmia;
+- spese di spedizione;
+- numero di pezzi nella confezione e descrizione dell'unità (es. 12 ricariche);
+- costo unitario calcolato in tempo reale per entrambe le modalità;
+- link, stato di valutazione e note.
 
-## Funzioni presenti
+Formula: `(prezzo confezione + spedizione) / numero pezzi`. Il prezzo unitario è mostrato sia durante l'inserimento/modifica sia nel catalogo.
 
-- Catalogo prodotti con marca, categoria, formato, EAN, costo base e prezzo di rivendita.
-- Rilevazioni prezzi con supermercato, data, formato/quantità, fonte e flag promozione.
-- Registrazione acquisti con carico automatico delle giacenze e avviso al superamento del budget.
-- Registrazione vendite con scarico automatico, costo medio ponderato e calcolo del margine dopo costi extra.
-- Rettifiche di magazzino, report sintetici e impostazioni di budget flessibile.
-- Persistenza locale IndexedDB, esportazione e ripristino JSON, cache offline tramite service worker.
+## Catalogo supermercati e confronto
 
-## Importante: cloud e sincronizzazione
+I prodotti del supermercato sono archiviati separatamente. Per ogni rilevazione si possono registrare supermercato, prezzo, quantità della confezione, unità di misura, data, prezzo ordinario/promozionale, periodo promozionale e fonte. I prodotti Amazon possono essere associati manualmente a un prodotto del catalogo supermercati o tramite EAN. Il confronto mostra separatamente prezzo pieno e promozionale MD, oltre ai valori unitari quando è nota la quantità della confezione.
 
-La versione inclusa salva i dati localmente nel browser/dispositivo e permette backup manuali. La sincronizzazione cloud multi-dispositivo NON è attiva finché non viene collegato un progetto Supabase e implementato il relativo flusso autenticato. `supabase-schema.sql` prepara una tabella con Row Level Security per il payload personale, ma non contiene credenziali e non abilita da solo la sincronizzazione. Non inserire mai chiavi segrete nel frontend.
+## Altre funzioni presenti
 
-## Correzione modali
+- Catalogo prodotti generale.
+- Acquisti, vendite, magazzino e report di base.
+- Budget flessibile.
+- Persistenza locale IndexedDB.
+- Esportazione e ripristino JSON.
+- Cache offline tramite service worker.
+- Chiusura/Annulla delle finestre senza validazione dei campi: la validazione avviene soltanto con Salva.
 
-I pulsanti X e Annulla sono `type="button"` e chiudono la finestra senza inviare il modulo; il form usa `novalidate` e la validazione dei campi avviene soltanto quando si preme Salva. In questo modo un campo obbligatorio vuoto, come il nome prodotto, non impedisce più di annullare o chiudere.
+## Cloud
 
-## Limiti di questa versione
-
-
-- Il confronto Amazon / MD usa prezzi registrati manualmente e confronta i valori assoluti. La normalizzazione automatica per unità di misura tra formati diversi resta da completare.
-- Non sono ancora implementati barcode scanner, importazione automatica dei volantini, clienti, ordini, box composte, modifica/cancellazione dei movimenti e sincronizzazione cloud.
-- Il report è riepilogativo e non sostituisce contabilità o adempimenti fiscali.
-
-## Struttura
-
-- `index.html` — struttura e navigazione
-- `styles.css` — interfaccia responsive
-- `app.js` — logica applicativa e IndexedDB
-- `manifest.webmanifest` — installazione PWA
-- `sw.js` — cache offline
-- `supabase-schema.sql` — schema iniziale per il backend cloud
+La sincronizzazione multi-dispositivo non è ancora attiva. Richiede collegamento e configurazione di un progetto Supabase e flusso autenticato. Il salvataggio attuale è locale; effettuare backup JSON regolari.
