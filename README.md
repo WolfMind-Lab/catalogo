@@ -12,6 +12,15 @@ python -m http.server 8080
 
 Apri `http://localhost:8080` nel browser. Per installarla su iPhone, pubblica la cartella su un hosting HTTPS e usa Safari → Condividi → Aggiungi alla schermata Home.
 
+## Cataloghi distinti e confronto Amazon / supermercati
+
+- Catalogo Amazon separato: nome, marca, formato, EAN, prezzo ordinario, prezzo in offerta, spedizione e link.
+- Catalogo supermercati separato: anagrafica prodotto indipendente dalle rilevazioni prezzo.
+- Più rilevazioni per prodotto e supermercato, distinguendo prezzo ordinario e promozionale, con data, fonte e validità dell'offerta.
+- Associazione manuale tra prodotto Amazon e prodotto corrispondente nel catalogo supermercati.
+- Confronto Amazon / MD che mostra il costo effettivo Amazon (prezzo scelto + spedizione) contro l'ultima rilevazione MD ordinaria e promozionale, con date e differenze.
+- Il confronto non inventa prezzi aggiornati: usa soltanto rilevazioni inserite e datate.
+
 ## Funzioni presenti
 
 - Catalogo prodotti con marca, categoria, formato, EAN, costo base e prezzo di rivendita.
@@ -25,9 +34,14 @@ Apri `http://localhost:8080` nel browser. Per installarla su iPhone, pubblica la
 
 La versione inclusa salva i dati localmente nel browser/dispositivo e permette backup manuali. La sincronizzazione cloud multi-dispositivo NON è attiva finché non viene collegato un progetto Supabase e implementato il relativo flusso autenticato. `supabase-schema.sql` prepara una tabella con Row Level Security per il payload personale, ma non contiene credenziali e non abilita da solo la sincronizzazione. Non inserire mai chiavi segrete nel frontend.
 
-## Limiti di questa prima versione
+## Correzione modali
 
-- Il confronto prezzi registra e mostra le rilevazioni, ma non effettua ancora il confronto automatico normalizzato per unità tra confezioni diverse.
+I pulsanti X e Annulla sono `type="button"` e chiudono la finestra senza inviare il modulo; il form usa `novalidate` e la validazione dei campi avviene soltanto quando si preme Salva. In questo modo un campo obbligatorio vuoto, come il nome prodotto, non impedisce più di annullare o chiudere.
+
+## Limiti di questa versione
+
+
+- Il confronto Amazon / MD usa prezzi registrati manualmente e confronta i valori assoluti. La normalizzazione automatica per unità di misura tra formati diversi resta da completare.
 - Non sono ancora implementati barcode scanner, importazione automatica dei volantini, clienti, ordini, box composte, modifica/cancellazione dei movimenti e sincronizzazione cloud.
 - Il report è riepilogativo e non sostituisce contabilità o adempimenti fiscali.
 

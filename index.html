@@ -12,7 +12,7 @@
 <button data-page="home" class="active"><b>⌂</b><small>Home</small></button><button data-page="products"><b>▦</b><small>Prodotti</small></button><button data-page="prices"><b>⇄</b><small>Prezzi</small></button><button data-page="stock"><b>▤</b><small>Scorte</small></button><button data-page="more"><b>•••</b><small>Altro</small></button>
 </nav>
 </div>
-<dialog id="modal"><form method="dialog" id="modalForm"><div class="modal-head"><h2 id="modalTitle">Nuovo elemento</h2><button class="icon-btn" value="cancel" aria-label="Chiudi">×</button></div><div id="modalBody"></div><div class="modal-actions"><button class="btn secondary" value="cancel">Annulla</button><button class="btn primary" id="modalSave" value="default">Salva</button></div></form></dialog>
+<dialog id="modal"><form id="modalForm" novalidate><div class="modal-head"><h2 id="modalTitle">Nuovo elemento</h2><button class="icon-btn" type="button" data-modal-close aria-label="Chiudi">×</button></div><div id="modalBody"></div><div class="modal-actions"><button class="btn secondary" type="button" data-modal-close>Annulla</button><button class="btn primary" type="button" id="modalSave">Salva</button></div></form></dialog>
 <div id="toast" role="status" class="toast"></div>
 <script src="app.js"></script>
 </body></html>
