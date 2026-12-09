@@ -19,3 +19,15 @@ Il confronto utilizza le rilevazioni inserite dall'utente. Non scarica automatic
 
 ## Verifiche
 Sintassi JavaScript verificata con `node --check`. Non è stato eseguito un collaudo browser end-to-end su dispositivo iOS.
+
+
+## Versione 7
+- Prezzo unitario normalizzato per litro, kg o pezzo usando il contenuto totale della confezione.
+- Foto prodotto opzionale nei cataloghi Amazon, supermercati e prodotti generali; immagini ridimensionate e conservate nel database locale.
+- Il confronto Amazon/MD usa unità normalizzate quando quantità e unità sono inserite.
+
+
+## Versione 7
+- Prezzo unitario normalizzato per litro, kg o pezzo usando il contenuto totale della confezione.
+- Foto prodotto opzionale nei cataloghi Amazon, supermercati e prodotti generali; immagini ridimensionate e conservate nel database locale.
+- Il confronto Amazon/MD usa unità normalizzate quando quantità e unità sono inserite.
