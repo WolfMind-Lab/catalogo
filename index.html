@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17251f"><meta name="description" content="Catalogo prezzi, acquisti, magazzino e rivendita.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"><title>Catalogo Pro</title>
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar"><div><div class="eyebrow">ACQUISTI · PREZZI · RIVENDITA</div><h1>Catalogo <span>Pro</span></h1></div><button class="icon-btn" id="backupQuick" aria-label="Backup">⇧</button></header>
+<main id="view" aria-live="polite"></main>
+<nav class="bottom-nav" aria-label="Navigazione principale">
+<button data-page="home" class="active"><b>⌂</b><small>Home</small></button><button data-page="products"><b>▦</b><small>Prodotti</small></button><button data-page="prices"><b>⇄</b><small>Prezzi</small></button><button data-page="stock"><b>▤</b><small>Scorte</small></button><button data-page="more"><b>•••</b><small>Altro</small></button>
+</nav>
+</div>
+<dialog id="modal"><form method="dialog" id="modalForm"><div class="modal-head"><h2 id="modalTitle">Nuovo elemento</h2><button class="icon-btn" value="cancel" aria-label="Chiudi">×</button></div><div id="modalBody"></div><div class="modal-actions"><button class="btn secondary" value="cancel">Annulla</button><button class="btn primary" id="modalSave" value="default">Salva</button></div></form></dialog>
+<div id="toast" role="status" class="toast"></div>
+<script src="app.js"></script>
+</body></html>
