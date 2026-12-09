@@ -1,37 +1,36 @@
-# Catalogo Pro Mobile - V5
+# Catalogo Pro Mobile — revisione V10
 
-App PWA mobile-first per catalogo Amazon, catalogo supermercati, confronto prezzi, acquisti, magazzino e rivendita.
-
-## Aggiornamento V5
-- Aggiunto un campo indipendente e facoltativo per il prezzo in offerta Amazon.
-- Prezzo una tantum e Iscriviti e Risparmia restano entrambi facoltativi: si possono registrare prodotti che hanno soltanto un prezzo in offerta.
-- Calcolo in tempo reale del prezzo unitario per offerta, acquisto una tantum e abbonamento, includendo la spedizione.
-- Aggiunto il campo facoltativo Fragranza / variante in tutte le schede prodotto: catalogo Amazon, catalogo supermercati e catalogo generale, senza vincolarlo a una categoria.
-- Suggerimenti di fragranze modificabili e testo libero.
-- La fragranza viene mostrata nelle schede e nel confronto prezzi.
-- Migrazione dei dati preesistenti per preservare i vecchi prezzi Iscriviti e Risparmia.
+Applicazione web mobile-first (PWA) per gestire:
+- catalogo prodotti generale e fotografie;
+- catalogo offerte Amazon, con prezzo promozionale, acquisto una tantum e Iscriviti e Risparmia;
+- catalogo indipendente dei prodotti dei supermercati e storico delle rilevazioni;
+- confronto Amazon / MD per pezzo, litro o chilogrammo, quando unità e contenuto sono compatibili;
+- acquisti, vendite, giacenze, rettifiche, budget e report;
+- backup e ripristino JSON.
 
 ## Avvio
-Aprire `index.html` tramite un server statico HTTPS o localhost. Per l'installazione PWA usare un hosting HTTPS.
+Aprire `index.html` tramite un server statico HTTPS o localhost. Per l'installazione PWA usare un hosting HTTPS. Su iPhone, per l'icona nella schermata Home è incluso anche `apple-touch-icon`.
 
-## Nota dati
-Il confronto utilizza le rilevazioni inserite dall'utente. Non scarica automaticamente i prezzi dei supermercati.
+## Dati e privacy
+I dati sono conservati localmente nel browser tramite IndexedDB. Il cloud non è collegato: il file SQL presente è soltanto uno schema di riferimento e non configura da solo un backend. Esportare regolarmente un backup JSON, soprattutto prima di cambiare browser o dispositivo. Prima di aggiornare alla V10, esportare un backup dalla V9. Per mantenere i dati già presenti, installare la V10 sullo stesso indirizzo HTTPS e nello stesso browser/PWA: il nome del database IndexedDB e dello store restano invariati.
 
-## Verifiche
-Sintassi JavaScript verificata con `node --check`. Non è stato eseguito un collaudo browser end-to-end su dispositivo iOS.
+## Confronti e unità
+Il prezzo unitario viene normalizzato per pezzo, litro o chilogrammo. Il totale MD visualizzato nel confronto è il costo equivalente alla quantità della confezione Amazon, non il prezzo dell'intero litro/chilogrammo del supermercato. Se le unità non coincidono, la rilevazione non entra nel confronto automatico. I prezzi dei negozi sono inseriti manualmente e non sono aggiornati automaticamente.
 
+## Fotografie
+Le immagini vengono ridimensionate e compresse prima del salvataggio. La scelta file non forza l'apertura della fotocamera: su iOS il menu disponibile dipende dalla versione di iOS e dal browser.
 
-## Versione 7
-- Prezzo unitario normalizzato per litro, kg o pezzo usando il contenuto totale della confezione.
-- Foto prodotto opzionale nei cataloghi Amazon, supermercati e prodotti generali; immagini ridimensionate e conservate nel database locale.
-- Il confronto Amazon/MD usa unità normalizzate quando quantità e unità sono inserite.
+## Verifiche svolte
+- Integrità ZIP.
+- Selezione foto distinta tra libreria Foto/File e fotocamera, con rimozione della foto esistente.
+- Protezione da doppi tocchi sul pulsante Salva.
+- Schede catalogo con nome, marca, categoria, formato e variante disposti su righe separate.
+- Calcolo in tempo reale del prezzo normalizzato nei moduli di registrazione prezzi generali e supermercati.
+- Visualizzazione separata del costo per singolo pezzo e del costo per litro/chilogrammo quando il contenuto totale è stato inserito.
+- Compatibilità dei dati: mantenuti nome database, store IndexedDB e campi esistenti; schema dati portato a versione 7 senza cancellazioni.
+- Sintassi JavaScript con Node.js.
+- Coerenza di manifest, asset PWA e riferimenti locali.
+- Controlli statici sui flussi di salvataggio, confronto, importazione ed esportazione.
+- Verifica aritmetica dei prezzi unitari e del costo equivalente per confezione.
 
-
-## Versione 7
-- Prezzo unitario normalizzato per litro, kg o pezzo usando il contenuto totale della confezione.
-- Foto prodotto opzionale nei cataloghi Amazon, supermercati e prodotti generali; immagini ridimensionate e conservate nel database locale.
-- Il confronto Amazon/MD usa unità normalizzate quando quantità e unità sono inserite.
-
-
-## Versione 8
-- Corretto il selettore immagini: rimosso l'attributo `capture` che su iPhone poteva aprire direttamente la fotocamera e impedire la scelta dalla galleria. Ora iOS può proporre Libreria Foto, Scatta foto o File.
+Non è stato possibile eseguire un collaudo end-to-end su un iPhone fisico in questa sessione. Prima di usare il gestionale per contabilità reale, verificare i flussi con piccoli dati di prova e mantenere un backup.
