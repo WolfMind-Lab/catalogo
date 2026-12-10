@@ -30,10 +30,10 @@ function couponCalculation(item){
  if(discount<=0)return null;
  return {target,base,discount,effectivePrice:Math.max(0,base-discount),type,value,note:String(item?.couponNote||'').trim()};
 }
-function priceSavingsRow(label,current,regular){
- const c=Number(current),r=Number(regular);
+function priceSavingsRow(label,current,regular,shipping=0){
+ const c=Number(current),r=Number(regular),s=Math.max(0,Number(shipping)||0);
  if(!Number.isFinite(c)||!Number.isFinite(r)||c<=0||r<=0||c>=r)return '';
- const saving=r-c,pct=(saving/r)*100;
+ const saving=r-c,pct=(saving/(r+s))*100;
  return `<div class="row subrow"><span class="muted">Risparmio ${label.toLowerCase()} vs ordinario</span><b class="green">${money(saving)} · ${pct.toFixed(2).replace('.',',')}%</b></div>`;
 }
 function amazonPage(){
@@ -46,7 +46,7 @@ function amazonPage(){
   const measureUnitPrice=(v)=>{if(v<=0||x.contentQty==null||x.contentQty==='')return null;const normalized=unitPrice(v+ship,measureQty,measureUnit);return normalized?`${money(normalized.value)} ${normalized.label}`:null};
   const one=num(x.oneTimePrice),sub=num(x.subscribePrice),offer=num(x.offerPrice),coupon=couponCalculation(x);
   const costRows=(label,v)=>`<div class="row"><span>Costo per ${label}</span><b>${pieceUnit(v)}</b></div>${measureUnitPrice(v)?`<div class="row subrow"><span class="muted">Costo per unità di misura</span><b>${measureUnitPrice(v)}</b></div>`:''}`;
-  return `<div class="card catalog-card">${x.imageData?`<img class="catalog-photo" src="${x.imageData}" alt="Foto ${esc(x.name)}">`:''}<strong class="catalog-name">${esc(x.name)}</strong><small class="muted catalog-meta">${esc(x.brand||'Marca non indicata')} · ${esc(x.category||'Categoria non indicata')} · ${esc(x.format||'Formato non indicato')} · ${q} ${esc(x.unitLabel||'pezzi')} per confezione</small>${x.fragrance?`<small class="muted catalog-meta">Fragranza / variante: ${esc(x.fragrance)}</small>`:''}<div class="row"><span>Prezzo ordinario</span><b>${num(x.regularPrice)>0?money(x.regularPrice):'—'}</b></div>${costRows('pezzo',num(x.regularPrice))}<div class="row"><span>Prezzo offerta</span><b>${offer>0?money(offer):'—'}</b></div>${costRows('pezzo',offer)}${priceSavingsRow('Offerta',offer,x.regularPrice)}<div class="row"><span>Una tantum</span><b>${one>0?money(one):'—'}</b></div>${costRows('pezzo',one)}${priceSavingsRow('Una tantum',one,x.regularPrice)}<div class="row"><span>Iscriviti e Risparmia</span><b>${sub>0?money(sub):'—'}</b></div>${costRows('pezzo',sub)}${priceSavingsRow('Iscriviti e Risparmia',sub,x.regularPrice)}${coupon?`<div class="row"><span>Prezzo con coupon (${coupon.type==='fixed'?'sconto fisso':'sconto '+coupon.value+'%'})</span><b>${money(coupon.effectivePrice)}</b></div><div class="row subrow"><span class="muted">Risparmio coupon</span><b class="green">${money(coupon.discount)}${coupon.note?' · '+esc(coupon.note):''}</b></div>${costRows('pezzo',coupon.effectivePrice)}`:''}<small class="muted">Spedizione: ${money(ship)}</small><div class="row"><span class="muted">${esc(x.status||'Da valutare')}</span><div class="row" style="justify-content:flex-end;gap:6px"><button class="btn secondary small" data-action="edit-amazon" data-id="${x.id}">Modifica</button><button class="btn danger small" data-action="delete-amazon" data-id="${x.id}" aria-label="Elimina ${esc(x.name)}">Elimina</button></div></div></div>`;
+  return `<div class="card catalog-card">${x.imageData?`<img class="catalog-photo" src="${x.imageData}" alt="Foto ${esc(x.name)}">`:''}<strong class="catalog-name">${esc(x.name)}</strong><small class="muted catalog-meta">${esc(x.brand||'Marca non indicata')} · ${esc(x.category||'Categoria non indicata')} · ${esc(x.format||'Formato non indicato')} · ${q} ${esc(x.unitLabel||'pezzi')} per confezione</small>${x.fragrance?`<small class="muted catalog-meta">Fragranza / variante: ${esc(x.fragrance)}</small>`:''}<div class="row"><span>Prezzo ordinario</span><b>${num(x.regularPrice)>0?money(x.regularPrice):'—'}</b></div>${costRows('pezzo',num(x.regularPrice))}<div class="row"><span>Prezzo offerta</span><b>${offer>0?money(offer):'—'}</b></div>${costRows('pezzo',offer)}${priceSavingsRow('Offerta',offer,x.regularPrice,ship)}<div class="row"><span>Una tantum</span><b>${one>0?money(one):'—'}</b></div>${costRows('pezzo',one)}${priceSavingsRow('Una tantum',one,x.regularPrice,ship)}<div class="row"><span>Iscriviti e Risparmia</span><b>${sub>0?money(sub):'—'}</b></div>${costRows('pezzo',sub)}${priceSavingsRow('Iscriviti e Risparmia',sub,x.regularPrice,ship)}${coupon?`<div class="row"><span>Prezzo con coupon (${coupon.type==='fixed'?'sconto fisso':'sconto '+coupon.value+'%'})</span><b>${money(coupon.effectivePrice)}</b></div><div class="row subrow"><span class="muted">Risparmio coupon</span><b class="green">${money(coupon.discount)}${coupon.note?' · '+esc(coupon.note):''}</b></div>${costRows('pezzo',coupon.effectivePrice)}`:''}<small class="muted">Spedizione: ${money(ship)}</small><div class="row"><span class="muted">${esc(x.status||'Da valutare')}</span><div class="row" style="justify-content:flex-end;gap:6px"><button class="btn secondary small" data-action="edit-amazon" data-id="${x.id}">Modifica</button><button class="btn danger small" data-action="delete-amazon" data-id="${x.id}" aria-label="Elimina ${esc(x.name)}">Elimina</button></div></div></div>`;
  }).join('')||empty('Nessun prodotto Amazon. Registra la prima offerta da valutare.')}</div>`;
 }
 function supermarketsPage(){
@@ -66,17 +66,16 @@ function comparePage(){
   const aq=valid(a.contentQty)?quantityNum(a.contentQty):q,au=valid(a.contentQty)?(a.contentUnit||'pz'):'pz';
   const unit=(v)=>valid(v)?unitPrice(Number(v)+ship,aq,au):null;
   const regular=unit(a.regularPrice),one=unit(a.oneTimePrice),sub=unit(a.subscribePrice),offer=unit(a.offerPrice),coupon=couponCalculation(a),couponUnit=coupon?unit(coupon.effectivePrice):null;
+  const referenceSpec=unitSpec(aq,au);
   const compareStores=normalizedStores([...state.stores,...state.marketPrices.map(x=>x.store)]);
   const storeRows=compareStores.map(store=>{
    const ps=m?state.marketPrices.filter(x=>x.marketProductId===m.id&&String(x.store||'').toLocaleLowerCase('it')===store.toLocaleLowerCase('it')):[];
-   const full=latest(ps.filter(x=>!x.promo&&valid(x.price))),promo=latest(ps.filter(x=>x.promo&&valid(x.price)));
+   const compatible=ps.filter(x=>unitSpec(x.quantity,x.unit)?.dimension===referenceSpec?.dimension);
+   const full=latest(compatible.filter(x=>!x.promo&&valid(x.price))),promo=latest(compatible.filter(x=>x.promo&&valid(x.price)));
    return {store,full,promo,fullUnit:full?unitPrice(full.price,full.quantity,full.unit):null,promoUnit:promo?unitPrice(promo.price,promo.quantity,promo.unit):null};
   });
   const comparisonLabel=(one||sub||offer||regular)?.label||storeRows.find(x=>x.fullUnit||x.promoUnit)?.fullUnit?.label||storeRows.find(x=>x.promoUnit)?.promoUnit?.label||'€/unità';
-  const referenceSpec=unitSpec(aq,au);
-  const equivalentTotal=(price)=>price&&price.label===comparisonLabel&&referenceSpec
-    ? (referenceSpec.label===comparisonLabel?price.value*(comparisonLabel==='€/l'||comparisonLabel==='€/kg'?referenceSpec.base/1000:comparisonLabel==='€/100 ml'?referenceSpec.base/100:referenceSpec.base):null)
-    : null;
+  const equivalentTotal=(price)=>{const comparable=convertUnitPrice(price,comparisonLabel);if(!comparable||!referenceSpec||comparable.dimension!==referenceSpec.dimension)return null;const divisor=comparisonLabel==='€/l'||comparisonLabel==='€/kg'?1000:comparisonLabel==='€/100 ml'?100:1;return comparable.value*(referenceSpec.base/divisor)};
   const opts=[
    {label:'Amazon · prezzo ordinario',unit:regular?regular.value:null,total:regular==null?null:Number(a.regularPrice)+ship,note:'Prezzo di riferimento originario',kind:'regular'},
    {label:'Amazon · offerta',unit:offer?offer.value:null,total:offer==null?null:Number(a.offerPrice)+ship,note:'Prezzo promozionale',kind:'offer'},
@@ -84,14 +83,15 @@ function comparePage(){
    {label:'Amazon · Iscriviti e Risparmia',unit:sub?sub.value:null,total:sub==null?null:Number(a.subscribePrice)+ship,note:'Prezzo con abbonamento',kind:'subscribe'},
    {label:'Amazon · prezzo con coupon',unit:couponUnit?couponUnit.value:null,total:couponUnit==null?null:coupon.effectivePrice+ship,note:coupon?`Coupon applicato a ${coupon.target==='subscribePrice'?'Iscriviti e Risparmia':coupon.target==='oneTimePrice'?'una tantum':'offerta'}`:'Coupon non disponibile',kind:'coupon'},
    ...storeRows.flatMap(r=>[
-    {label:`${r.store} · prezzo pieno`,unit:r.fullUnit&&r.fullUnit.label===comparisonLabel?r.fullUnit.value:null,total:equivalentTotal(r.fullUnit),note:r.full?`Rilevato ${r.full.date}`:'Non rilevato',kind:'full',store:r.store},
-    {label:`${r.store} · prezzo in offerta`,unit:r.promoUnit&&r.promoUnit.label===comparisonLabel?r.promoUnit.value:null,total:equivalentTotal(r.promoUnit),note:r.promo?`Rilevato ${r.promo.date}`:'Non rilevato',kind:'promo',store:r.store}
+    {label:`${r.store} · prezzo pieno`,unit:convertUnitPrice(r.fullUnit,comparisonLabel)?.value??null,total:equivalentTotal(r.fullUnit),note:r.full?`Rilevato ${r.full.date}`:'Non rilevato',kind:'full',store:r.store},
+    {label:`${r.store} · prezzo in offerta`,unit:convertUnitPrice(r.promoUnit,comparisonLabel)?.value??null,total:equivalentTotal(r.promoUnit),note:r.promo?`Rilevato ${r.promo.date}`:'Non rilevato',kind:'promo',store:r.store}
    ])
   ].filter(x=>x.unit!=null&&x.unit>0);
   const purchaseOpts=opts.filter(x=>x.kind!=='regular');
   const cheapest=purchaseOpts.length?purchaseOpts.reduce((x,y)=>x.unit<=y.unit?x:y):null;
   const savings={offer:valid(a.regularPrice)&&valid(a.offerPrice)?Number(a.regularPrice)-Number(a.offerPrice):null,one:valid(a.regularPrice)&&valid(a.oneTimePrice)?Number(a.regularPrice)-Number(a.oneTimePrice):null,sub:valid(a.regularPrice)&&valid(a.subscribePrice)?Number(a.regularPrice)-Number(a.subscribePrice):null,coupon:coupon&&valid(a.regularPrice)?Number(a.regularPrice)-coupon.effectivePrice:null};
-  return {a,m,q,regular,one,sub,offer,coupon,storeRows,opts,cheapest,unitLabel:comparisonLabel,savings};
+  const savingsReference=Number(a.regularPrice)+ship;
+  return {a,m,q,regular,one,sub,offer,coupon,storeRows,opts,cheapest,unitLabel:comparisonLabel,savings,savingsReference};
  });
  return `${title('Confronto prezzi','Amazon e supermercati · costo per singola unità')}
  <div class="notice">Sono mostrati soltanto i prezzi effettivamente registrati. I campi vuoti o pari a zero non entrano nei calcoli. Puoi confrontare tutti i negozi registrati, compreso Acqua &amp; Sapone. Verifica sempre che formato e contenuto siano equivalenti.</div>
@@ -100,7 +100,7 @@ function comparePage(){
   <div class="compare-table">
    ${r.opts.map(o=>`<div class="compare-line ${r.cheapest===o&&r.opts.length>1?'is-best':''}"><div><b>${esc(o.label)}</b><small>${esc(o.note)}</small></div><div class="compare-values"><b>${money(o.unit)}<small>${r.unitLabel}</small></b><small>${o.total==null?'':money(o.total)+(o.kind==='full'||o.kind==='promo'?` / equivalente a ${r.q} ${esc(r.a.unitLabel||'pezzi')}`:' / confezione Amazon')}</small></div></div>`).join('')||'<div class="empty-state">Non ci sono ancora prezzi validi e confrontabili.</div>'}
   </div>
-  ${r.savings.offer>0||r.savings.one>0||r.savings.sub>0?`<div class="compare-insight"><b>Risparmio rispetto al prezzo ordinario (${money(r.a.regularPrice)}):</b>${[['Offerta',r.savings.offer],['Una tantum',r.savings.one],['Iscriviti e Risparmia',r.savings.sub],['Con coupon',r.savings.coupon]].filter(([,v])=>v>0).map(([label,v])=>`<div class="row"><span>${label}</span><b>${money(v)} · ${(v/Number(r.a.regularPrice)*100).toFixed(2).replace('.',',')}%</b></div>`).join('')}</div>`:''}
+  ${[r.savings.offer,r.savings.one,r.savings.sub,r.savings.coupon].some(v=>v>0)?`<div class="compare-insight"><b>Risparmio rispetto al prezzo ordinario (${money(r.savingsReference)}${num(r.a.shipping)>0?' inclusa spedizione':''}):</b>${[['Offerta',r.savings.offer],['Una tantum',r.savings.one],['Iscriviti e Risparmia',r.savings.sub],['Con coupon',r.savings.coupon]].filter(([,v])=>v>0).map(([label,v])=>`<div class="row"><span>${label}</span><b>${money(v)} · ${(v/r.savingsReference*100).toFixed(2).replace('.',',')}%</b></div>`).join('')}</div>`:''}
   ${r.one!=null&&r.sub!=null&&r.one>0&&r.sub>0?`<div class="compare-insight">Iscriviti e Risparmia: <b>${money(Math.abs(Number(r.a.oneTimePrice)-Number(r.a.subscribePrice)))}</b> ${Number(r.a.oneTimePrice)>=Number(r.a.subscribePrice)?'in meno':'in più'} per confezione rispetto all'acquisto una tantum.</div>`:''}
   <details class="compare-details"><summary>Dettagli e confronto con i negozi</summary><div class="details-body"><p><b>Amazon</b><br>Prezzo ordinario: ${valid(r.a.regularPrice)?money(r.a.regularPrice):'Non inserito'} · Offerta: ${valid(r.a.offerPrice)?money(r.a.offerPrice):'Non inserita'} · Una tantum: ${valid(r.a.oneTimePrice)?money(r.a.oneTimePrice):'Non disponibile'} · Iscriviti e Risparmia: ${valid(r.a.subscribePrice)?money(r.a.subscribePrice):'Non disponibile'} · Prezzo con coupon: ${r.coupon?money(r.coupon.effectivePrice):'Non disponibile'} · Spedizione: ${money(r.a.shipping)}</p>${r.storeRows.map(st=>`<p><b>${esc(st.store)}</b><br>Prezzo pieno: ${st.full?money(st.full.price)+' ('+st.full.date+')':'non registrato'}<br>Prezzo promozionale: ${st.promo?money(st.promo.price)+' ('+st.promo.date+')':'non registrato'}</p>`).join('')}<p><b>Prodotto associato:</b> ${r.m?esc(r.m.name):'nessuno'}</p><button class="btn secondary small" data-action="link-amazon" data-id="${r.a.id}">Associa / modifica prodotto supermercato</button></div></details>
  </div>`).join('')||empty('Aggiungi prima un prodotto al catalogo Amazon.')}</div>`;
@@ -134,8 +134,9 @@ async function readProductImage(existing){
   return compress(image,image.naturalWidth||image.width,image.naturalHeight||image.height);
  }catch(e){toast('Non riesco a elaborare la foto. Prova un’immagine JPG o PNG.');return existing||''}
 }
-function unitSpec(q,u){const n=Number(q);if(!Number.isFinite(n)||n<=0)return null;const x=String(u||'').toLowerCase();if(['l','lt','litro','litri'].includes(x))return {base:n*1000,label:'€/l'};if(['ml','millilitro','millilitri'].includes(x))return {base:n,label:'€/100 ml'};if(['kg','chilogrammo','chilogrammi'].includes(x))return {base:n*1000,label:'€/kg'};if(['g','gr','grammo','grammi'].includes(x))return {base:n,label:'€/kg'};if(['pz','pz.','pezzi','pezzo','unità','unita'].includes(x))return {base:n,label:'€/pz'};return null}
-function unitPrice(price,qty,unit){const spec=unitSpec(qty,unit);if(!spec||!Number.isFinite(Number(price))||Number(price)<=0)return null;const divisor=spec.label==='€/l'||spec.label==='€/kg'?spec.base/1000:spec.label==='€/100 ml'?spec.base/100:spec.base;return {value:Number(price)/divisor,label:spec.label}}
+function unitSpec(q,u){const n=Number(q);if(!Number.isFinite(n)||n<=0)return null;const x=String(u||'').trim().toLowerCase();if(['l','lt','litro','litri'].includes(x))return {base:n*1000,dimension:'volume',label:'€/l'};if(['ml','millilitro','millilitri'].includes(x))return {base:n,dimension:'volume',label:'€/100 ml'};if(['kg','chilogrammo','chilogrammi'].includes(x))return {base:n*1000,dimension:'mass',label:'€/kg'};if(['g','gr','grammo','grammi'].includes(x))return {base:n,dimension:'mass',label:'€/kg'};if(['pz','pz.','pezzi','pezzo','unità','unita'].includes(x))return {base:n,dimension:'count',label:'€/pz'};return null}
+function unitPrice(price,qty,unit){const spec=unitSpec(qty,unit);if(!spec||!Number.isFinite(Number(price))||Number(price)<=0)return null;const divisor=spec.label==='€/l'||spec.label==='€/kg'?spec.base/1000:spec.label==='€/100 ml'?spec.base/100:spec.base;return {value:Number(price)/divisor,label:spec.label,dimension:spec.dimension}}
+function convertUnitPrice(price,targetLabel){if(!price||!Number.isFinite(Number(price.value)))return null;if(price.label===targetLabel)return price;if(price.dimension==='volume'&&price.label==='€/l'&&targetLabel==='€/100 ml')return {...price,value:price.value/10,label:targetLabel};if(price.dimension==='volume'&&price.label==='€/100 ml'&&targetLabel==='€/l')return {...price,value:price.value*10,label:targetLabel};return null}
 
 function openAmazon(id){
  const x=id?state.amazonItems.find(y=>y.id===id):{};

@@ -1,10 +1,10 @@
-# Catalogo Pro Mobile — revisione V11.3
+# Catalogo Pro Mobile — revisione V11.5
 
 Applicazione web mobile-first (PWA) per gestire:
 - catalogo prodotti generale e fotografie;
 - catalogo offerte Amazon, con prezzo promozionale, acquisto una tantum e Iscriviti e Risparmia;
 - catalogo indipendente dei prodotti dei supermercati e storico delle rilevazioni, con Acqua & Sapone incluso; collegamento facoltativo al catalogo prodotti principale tramite selezione o EAN;
-- confronto Amazon / tutti i supermercati registrati per pezzo, litro o chilogrammo, quando unità e contenuto sono compatibili; include il prezzo ordinario Amazon come riferimento, il costo normalizzato e il risparmio in euro e percentuale;
+- confronto Amazon / tutti i supermercati registrati per pezzo, litro o chilogrammo, con conversione tra ml e l, quando unità e contenuto sono compatibili; include il prezzo ordinario Amazon come riferimento, il costo normalizzato e il risparmio in euro e percentuale;
 - acquisti, vendite, giacenze, rettifiche, budget e report;
 - eliminazione dei prodotti dai cataloghi, con conferma e gestione dei dati collegati;
 - backup e ripristino JSON.
@@ -16,7 +16,7 @@ Aprire `index.html` tramite un server statico HTTPS o localhost. Per l'installaz
 I dati sono conservati localmente nel browser tramite IndexedDB. Il cloud non è collegato: il file SQL presente è soltanto uno schema di riferimento e non configura da solo un backend. Esportare regolarmente un backup JSON, soprattutto prima di cambiare browser o dispositivo.
 
 ## Confronti e unità
-Il prezzo unitario viene normalizzato per pezzo, litro o chilogrammo. Il totale MD visualizzato nel confronto è il costo equivalente alla quantità della confezione Amazon, non il prezzo dell'intero litro/chilogrammo del supermercato. Se le unità non coincidono, la rilevazione non entra nel confronto automatico. I prezzi dei negozi sono inseriti manualmente e non sono aggiornati automaticamente.
+Il prezzo unitario viene normalizzato per pezzo, litro o chilogrammo, con conversione tra ml e l. Il totale MD visualizzato nel confronto è il costo equivalente alla quantità della confezione Amazon, non il prezzo dell'intero litro/chilogrammo del supermercato. Le unità di volume (ml/l) vengono convertite per rendere confrontabili le quantità equivalenti; le unità di massa (g/kg) sono normalizzate in €/kg. Le rilevazioni di dimensioni incompatibili (ad esempio ml contro g) non entrano nel confronto automatico. I prezzi dei negozi sono inseriti manualmente e non sono aggiornati automaticamente.
 
 ## Fotografie
 Le immagini vengono ridimensionate e compresse prima del salvataggio. La scelta file non forza l'apertura della fotocamera: su iOS il menu disponibile dipende dalla versione di iOS e dal browser.
