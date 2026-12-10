@@ -1,8 +1,8 @@
-# Revisione tecnica — Catalogo Pro 11.6
+# Revisione tecnica — Catalogo Pro 11.7
 
 ## Ambito esaminato
 
-Archivio ZIP originale: `catalogo-main 5.zip` (12 voci: HTML, JavaScript, CSS, manifest, service worker, SQL, README e icone). È stato esaminato anche il backup JSON `catalogo-pro-backup-2026-12-10 2.json`, usato come fixture per i controlli di integrità e per provare il ripristino.
+Archivio ZIP analizzato: `Catalogo-Pro-v11.6.zip` (12 voci: HTML, JavaScript, CSS, manifest, service worker, SQL, README, backup e icone). È stato esaminato anche il backup JSON `catalogo-pro-backup-2026-12-10 2.json`, usato come fixture per i controlli di integrità e per provare il ripristino.
 
 ## Interventi effettuati
 
@@ -31,6 +31,21 @@ Archivio ZIP originale: `catalogo-main 5.zip` (12 voci: HTML, JavaScript, CSS, m
 5. **PWA**
    - Aggiornata la versione applicativa e il nome della cache del service worker a 11.6, così da richiedere il rinnovo degli asset al successivo aggiornamento.
 
+## Problema funzionale individuato e corretto: collegamento senza EAN
+
+Nella versione 11.6 il campo EAN era già tecnicamente facoltativo, ma il flusso di associazione tra Amazon, catalogo supermercati e catalogo principale si basava in pratica sul collegamento manuale tra Amazon e un prodotto supermercato oppure sulla corrispondenza EAN. Questo rendeva poco intuitivo collegare prodotti quando il codice a barre non era disponibile.
+
+Nella versione 11.7:
+- l'EAN è esplicitamente indicato come facoltativo nei moduli del catalogo principale, Amazon e supermercati;
+- lo schema dati viene aggiornato alla versione 9 e la migrazione salva la nuova struttura senza cancellare i record precedenti;
+- Amazon può essere collegato direttamente a una scheda del catalogo principale;
+- il catalogo supermercati propone possibili schede corrispondenti usando nome, marca, variante/fragranza, categoria e formato;
+- è possibile creare una scheda principale dal prodotto supermercato anche senza EAN;
+- il confronto prezzi cerca il prodotto supermercato associato alla stessa scheda principale, anche senza EAN;
+- il sistema propone corrispondenze ma richiede la conferma dell'utente: non collega automaticamente prodotti solo simili.
+
+Il punteggio di corrispondenza è un aiuto alla selezione, non una prova di equivalenza. Fragranza, variante e formato vanno sempre controllati. Per confrontare correttamente una confezione Amazon da 6 flaconi da 50 ml con un singolo flacone del supermercato, registra il contenuto Amazon come 300 ml e il prezzo del singolo flacone del negozio come 50 ml: il confronto normalizzato usa €/100 ml.
+
 ## Backup fornito: integrità rilevata
 
 Il backup è stato letto e validato senza modificarne i dati originali. Contiene:
@@ -57,36 +72,30 @@ Il backup è stato letto e validato senza modificarne i dati originali. Contiene
 
 Il backup è incluso in `backup/` nello ZIP. Non viene importato automaticamente, per non sostituire senza consenso un eventuale archivio già presente sul dispositivo.
 
-## Test eseguiti
+## Test eseguiti in questa revisione 11.7
 
 ### Superati
 
 - `node --check app.js`.
 - `node --check sw.js`.
-- Parsing HTML.
-- Bilanciamento delle parentesi graffe CSS.
-- Test delle funzioni di normalizzazione del backup.
-- Test dei collegamenti tra i cataloghi e delle rilevazioni prezzo.
-- Test di normalizzazione €/100 ml, €/l e €/kg.
-- Test del calcolo percentuale del coupon.
-- Test UI in Chromium con archivio IndexedDB simulato:
-  - navigazione nelle 4 schede principali e nelle 9 sezioni secondarie;
-  - creazione, modifica e controllo EAN duplicato di un prodotto;
-  - creazione prodotto Amazon;
-  - creazione prodotto supermercato e collegamento al catalogo principale;
-  - registrazione di una rilevazione prezzo;
-  - registrazione acquisto e vendita;
-  - eliminazione prodotto e pulizia dei record collegati;
-  - importazione del backup fornito e visualizzazione dei 10 prodotti Amazon e 11 prodotti supermercati;
-  - nessun errore JavaScript non gestito rilevato nel test UI.
+- Verifica dell'integrità dell'archivio ZIP sorgente (`unzip -t`).
+- Parsing dell'HTML con parser standard.
+- Controllo del bilanciamento delle parentesi graffe CSS.
+- Test Node.js della logica di corrispondenza senza EAN: il prodotto corretto (stessa denominazione, marca e fragranza, confezione differente) viene classificato sopra un prodotto con variante diversa.
+- Verifica statica del salvataggio del collegamento `linkedProductId` in Amazon e della risoluzione dei prezzi supermercato tramite la scheda principale.
+- Validazione JSON del backup incluso e controllo dei riferimenti tra prodotti principali, prodotti Amazon, prodotti supermercato e rilevazioni prezzo.
+- Conteggi backup verificati: 1 prodotto principale, 10 prodotti Amazon, 11 prodotti supermercato, 19 rilevazioni prezzo, 1 vendita e 2 movimenti.
 
-### Non verificati in questa sessione
+### Non eseguiti / non certificabili in questo ambiente
 
-- Persistenza end-to-end con IndexedDB reale su un dominio HTTPS di produzione: il test UI ha usato un IndexedDB simulato perché l'ambiente di esecuzione non ha consentito l'apertura del sito locale nel browser.
-- Installazione/aggiornamento del service worker su hosting HTTPS reale.
-- Collaudo su iPhone fisico e fotocamera iOS.
-- Sincronizzazione Supabase: non è implementata/configurata nel progetto consegnato.
-- Test di carico su cataloghi di grandi dimensioni e quota massima di archiviazione del browser.
+- Test end-to-end interattivo dell'interfaccia in un browser reale: non completato in questa sessione.
+- Persistenza IndexedDB su hosting HTTPS reale e riapertura da iPhone fisico.
+- Installazione e aggiornamento PWA su iOS.
+- Test fotocamera iOS e permessi galleria.
+- Test di carico con cataloghi molto grandi e limiti di quota del browser.
+- Sincronizzazione Supabase: non è implementata/configurata nel progetto.
+
+Non vengono dichiarati superati test UI o test su dispositivi fisici che non sono stati effettivamente completati in questa sessione.
 
 ## Limiti funzionali da conoscere
 
@@ -100,10 +109,9 @@ Il backup è incluso in `backup/` nello ZIP. Non viene importato automaticamente
 
 - `app.js`
 - `index.html`
-- `manifest.webmanifest`
 - `sw.js`
 - `README.md`
 
-Aggiunti:
+Aggiunti/conservati:
 - `REVISIONE_TECNICA.md`
-- `backup/catalogo-pro-backup-2026-12-10.json`
+- `backup/catalogo-pro-backup-2026-12-10.json` (conservato senza modifiche)

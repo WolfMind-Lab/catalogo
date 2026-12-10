@@ -1,4 +1,4 @@
-# Catalogo Pro 11.6
+# Catalogo Pro 11.7
 
 Gestionale web mobile-first / PWA per catalogo prodotti, prezzi Amazon e supermercati, confronto dei costi unitari, acquisti, vendite, giacenze, report e backup.
 
@@ -24,12 +24,24 @@ L'apertura diretta tramite `file://` non è il metodo consigliato: per IndexedDB
 - Catalogo prodotti principale con foto, marca, categoria, formato, EAN, variante, costo base e prezzo di rivendita.
 - Catalogo Amazon con prezzo ordinario, offerta, acquisto una tantum, Iscriviti e Risparmia, coupon, spedizione e costo normalizzato.
 - Catalogo supermercati indipendente con associazione facoltativa al catalogo principale.
+- Collegamento dei prodotti Amazon e supermercato al catalogo principale anche senza EAN, con suggerimenti basati su nome, marca, variante, categoria e formato e conferma manuale.
+- L’EAN è facoltativo: non viene richiesto per creare, modificare o collegare un prodotto.
 - Storico prezzi per negozio, con prezzo ordinario/promozionale, data, fonte, quantità e unità.
 - Confronto tra Amazon e negozi registrati con conversioni compatibili per pezzi, volume e massa.
 - Acquisti, vendite, movimenti di magazzino, rettifiche, budget e report.
 - Backup JSON completo e ripristino manuale.
 
 I prezzi dei negozi sono inseriti manualmente: l'app non li aggiorna automaticamente. Il confronto è attendibile solo quando confezione, quantità e unità sono comparabili.
+
+## Versione 11.7 — collegamento prodotti senza EAN
+
+- Aggiornata la versione dello schema dati a 9 per salvare in modo persistente i nuovi collegamenti senza EAN.
+- Aggiunta una funzione di suggerimento delle corrispondenze tra prodotti basata su nome, marca, fragranza/variante, categoria e formato.
+- Aggiunto il collegamento esplicito dei prodotti Amazon alle schede del catalogo principale senza richiedere un codice EAN.
+- Il catalogo supermercati mostra suggerimenti di collegamento al catalogo principale; è possibile anche creare una nuova scheda principale senza EAN.
+- Il confronto prezzi risolve i prodotti supermercato tramite la scheda principale collegata, oltre che tramite il collegamento diretto già esistente.
+- Le associazioni non vengono assegnate automaticamente sulla sola base di una somiglianza: l’utente conferma la corrispondenza. Le differenze di variante/formato riducono il punteggio e devono essere verificate.
+- Conservati i collegamenti precedenti e la compatibilità con i backup esistenti.
 
 ## Versione 11.6 — note tecniche
 
@@ -46,3 +58,15 @@ I prezzi dei negozi sono inseriti manualmente: l'app non li aggiorna automaticam
 ## Compatibilità
 
 Richiede un browser moderno con supporto a JavaScript, IndexedDB, dialog HTML e API standard per le immagini. Per l'installazione PWA e il service worker è richiesto HTTPS (localhost per sviluppo).
+
+## Test automatico disponibile
+
+Con Node.js installato, dalla cartella `catalogo-pro` esegui:
+
+```bash
+node --check app.js
+node --check sw.js
+node tests/matching.test.cjs
+```
+
+Il test automatico incluso controlla la logica di suggerimento delle corrispondenze senza EAN. Non sostituisce un collaudo end-to-end su browser e dispositivo fisico.
