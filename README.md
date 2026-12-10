@@ -1,46 +1,48 @@
-# Catalogo Pro Mobile — revisione V11.5
+# Catalogo Pro 11.6
 
-Applicazione web mobile-first (PWA) per gestire:
-- catalogo prodotti generale e fotografie;
-- catalogo offerte Amazon, con prezzo promozionale, acquisto una tantum e Iscriviti e Risparmia;
-- catalogo indipendente dei prodotti dei supermercati e storico delle rilevazioni, con Acqua & Sapone incluso; collegamento facoltativo al catalogo prodotti principale tramite selezione o EAN;
-- confronto Amazon / tutti i supermercati registrati per pezzo, litro o chilogrammo, con conversione tra ml e l, quando unità e contenuto sono compatibili; include il prezzo ordinario Amazon come riferimento, il costo normalizzato e il risparmio in euro e percentuale;
-- acquisti, vendite, giacenze, rettifiche, budget e report;
-- eliminazione dei prodotti dai cataloghi, con conferma e gestione dei dati collegati;
-- backup e ripristino JSON.
+Gestionale web mobile-first / PWA per catalogo prodotti, prezzi Amazon e supermercati, confronto dei costi unitari, acquisti, vendite, giacenze, report e backup.
 
 ## Avvio
-Aprire `index.html` tramite un server statico HTTPS o localhost. Per l'installazione PWA usare un hosting HTTPS. Su iPhone, per l'icona nella schermata Home è incluso anche `apple-touch-icon`.
 
-## Dati e privacy
-I dati sono conservati localmente nel browser tramite IndexedDB. Il cloud non è collegato: il file SQL presente è soltanto uno schema di riferimento e non configura da solo un backend. Esportare regolarmente un backup JSON, soprattutto prima di cambiare browser o dispositivo.
+1. Estrai l'intero archivio ZIP.
+2. Pubblica la cartella `catalogo-pro` su un hosting statico HTTPS oppure avvia un server locale.
+3. Apri `index.html` dal browser.
+4. Su iPhone/iPad, apri l'indirizzo HTTPS in Safari e usa **Condividi → Aggiungi alla schermata Home**.
 
-## Confronti e unità
-Il prezzo unitario viene normalizzato per pezzo, litro o chilogrammo, con conversione tra ml e l. Il totale MD visualizzato nel confronto è il costo equivalente alla quantità della confezione Amazon, non il prezzo dell'intero litro/chilogrammo del supermercato. Le unità di volume (ml/l) vengono convertite per rendere confrontabili le quantità equivalenti; le unità di massa (g/kg) sono normalizzate in €/kg. Le rilevazioni di dimensioni incompatibili (ad esempio ml contro g) non entrano nel confronto automatico. I prezzi dei negozi sono inseriti manualmente e non sono aggiornati automaticamente.
+L'apertura diretta tramite `file://` non è il metodo consigliato: per IndexedDB e installazione PWA usa HTTPS o localhost.
 
-## Fotografie
-Le immagini vengono ridimensionate e compresse prima del salvataggio. La scelta file non forza l'apertura della fotocamera: su iOS il menu disponibile dipende dalla versione di iOS e dal browser.
+## Dati e backup
 
-## Verifiche svolte
-- Integrità ZIP.
-- Selezione foto distinta tra libreria Foto/File e fotocamera, con rimozione della foto esistente.
-- Protezione da doppi tocchi sul pulsante Salva.
-- Schede catalogo con nome, marca, categoria, formato e variante disposti su righe separate.
-- Compatibilità dei dati: mantenuti nome database, store IndexedDB e campi esistenti; schema dati portato a versione 8 senza cancellazioni.
-- Sintassi JavaScript con Node.js.
-- Test del flusso di creazione di una scheda nel catalogo principale dal modulo supermercati e verifica del collegamento tramite ID.
-- Migrazione automatica dell'elenco negozi per aggiungere Acqua & Sapone anche agli archivi già esistenti.
-- Confronto Amazon con tutti i negozi registrati, non soltanto MD.
-- Catalogo supermercati con riga dedicata per ogni negozio e accesso diretto alla registrazione del relativo prezzo.
-- Rilevazioni prezzo indipendenti per negozio e tipologia (ordinario/promozionale), mantenendo lo storico.
-- Importazione backup con normalizzazione dell’elenco negozi e inclusione di Acqua & Sapone.
-- Eliminazione con conferma nei cataloghi prodotti, Amazon e supermercati; pulizia delle rilevazioni e dei riferimenti collegati.
-- Coerenza di manifest, asset PWA e riferimenti locali.
-- Controlli statici sui flussi di salvataggio, confronto, importazione ed esportazione.
-- Verifica aritmetica dei prezzi unitari e del costo equivalente per confezione.
-- Arrotondamento monetario corretto ai centesimi (es. 17,49 € / 6 = 2,92 € visualizzati).
-- Prezzo ordinario Amazon mostrato nel catalogo e incluso nel confronto come riferimento, senza concorrere alla selezione del prezzo di acquisto più conveniente.
-- Calcolo del risparmio in euro e percentuale rispetto al prezzo ordinario per offerta, una tantum e abbonamento.
-- Anteprima di compilazione aggiornata per includere prezzo ordinario e relativo costo unitario.
+- I dati operativi sono conservati nel browser tramite IndexedDB, sul singolo dispositivo e profilo browser.
+- Non è configurata una sincronizzazione cloud. `supabase-schema.sql` è uno schema opzionale di riferimento e non attiva da solo Supabase.
+- Esporta regolarmente un backup JSON da **Altro → Backup e ripristino**.
+- È incluso il file `backup/catalogo-pro-backup-2026-12-10.json`, copiato dal backup fornito per questa revisione. Non viene importato automaticamente: per caricarlo usa **Altro → Backup e ripristino → Ripristina backup**. L'importazione sostituisce i dati presenti nel browser dopo una richiesta di conferma. Prima di procedere, esporta un backup aggiornato dei dati correnti.
+- Il backup comprende anche le immagini incorporate in formato data URI.
 
-Non è stato possibile eseguire un collaudo end-to-end su un iPhone fisico in questa sessione; i controlli effettuati sono statici e aritmetici. Prima di usare il gestionale per contabilità reale, verificare i flussi con piccoli dati di prova e mantenere un backup.
+## Funzioni presenti
+
+- Catalogo prodotti principale con foto, marca, categoria, formato, EAN, variante, costo base e prezzo di rivendita.
+- Catalogo Amazon con prezzo ordinario, offerta, acquisto una tantum, Iscriviti e Risparmia, coupon, spedizione e costo normalizzato.
+- Catalogo supermercati indipendente con associazione facoltativa al catalogo principale.
+- Storico prezzi per negozio, con prezzo ordinario/promozionale, data, fonte, quantità e unità.
+- Confronto tra Amazon e negozi registrati con conversioni compatibili per pezzi, volume e massa.
+- Acquisti, vendite, movimenti di magazzino, rettifiche, budget e report.
+- Backup JSON completo e ripristino manuale.
+
+I prezzi dei negozi sono inseriti manualmente: l'app non li aggiorna automaticamente. Il confronto è attendibile solo quando confezione, quantità e unità sono comparabili.
+
+## Versione 11.6 — note tecniche
+
+- Migliorata la gestione di apertura e migrazione dell'archivio IndexedDB.
+- In caso di errore di lettura dell'archivio, i salvataggi vengono sospesi per evitare di sovrascrivere accidentalmente dati non caricati.
+- Normalizzazione dei dati e persistenza delle migrazioni.
+- Ripristino backup con controlli sulle sezioni, sui record e sugli identificativi duplicati; limite dimensionale di 50 MB e rollback dello stato in memoria se il salvataggio fallisce.
+- Controllo dei codici EAN duplicati durante la creazione/modifica del catalogo principale.
+- Controllo duplicati delle categorie senza distinzione tra maiuscole/minuscole.
+- Rilascio degli URL temporanei usati per l'anteprima delle fotografie.
+- Gestione più robusta di campi testuali e date mancanti nella ricerca e negli ordinamenti.
+- Aggiornamento della cache PWA alla versione 11.6.
+
+## Compatibilità
+
+Richiede un browser moderno con supporto a JavaScript, IndexedDB, dialog HTML e API standard per le immagini. Per l'installazione PWA e il service worker è richiesto HTTPS (localhost per sviluppo).
