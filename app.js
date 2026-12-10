@@ -126,7 +126,33 @@ function openAmazon(id){
 }
 function openMarketProduct(id){
  const x=id?state.marketProducts.find(y=>y.id===id):{};
- showModal(id?'Modifica prodotto supermercato':'Nuovo prodotto supermercato',`<div class="form-grid">${field('name','Nome prodotto','text',x.name||'','',true)}${field('brand','Marca','text',x.brand||'')}${field('format','Formato / confezione','text',x.format||'')}${field('ean','Codice EAN','text',x.ean||'')}${field('category','Categoria','select',selectOpts(state.categories,x.category||state.categories[0]))}${field('linkedProductId','Collega al catalogo prodotti (facoltativo)','select',`<option value="">Nessun collegamento</option>${state.products.map(p=>`<option value="${p.id}" ${p.id===x.linkedProductId?'selected':''}>${esc(p.name)}${p.ean?' · EAN '+esc(p.ean):''}</option>`).join('')}`,'',true)}${field('fragrance','Fragranza / variante (facoltativa)','text',x.fragrance||'','list="fragranceSuggestions"')}${field('notes','Note','textarea',x.notes||'','',true)}</div>${imagePicker(x)}<div><datalist id="fragranceSuggestions"><option value="Lavanda e campanule"><option value="Vaniglia"><option value="Cocco"><option value="Fiori di cotone"><option value="Muschio bianco"><option value="Agrumi"><option value="Frutti rossi"><option value="Talco"><option value="Neutro / senza profumo"></datalist></div>`,async()=>{const d=formData();if(!d.name.trim())return toast('Inserisci il nome del prodotto');const imageData=await readProductImage(x.imageData);const ean=String(d.ean||'').trim();const linkedProductId=d.linkedProductId||state.products.find(p=>ean&&String(p.ean||'').trim()===ean)?.id||'';const obj={...x,...d,ean,linkedProductId,imageData,id:x.id||uid()};if(x.id)state.marketProducts=state.marketProducts.map(y=>y.id===x.id?obj:y);else state.marketProducts.push(obj);await persist();$('#modal').close();render();toast('Prodotto supermercato salvato')});
+ const eanMatch=state.products.find(p=>x.ean&&String(p.ean||'').trim()===String(x.ean).trim());
+ const suggestedLink=x.linkedProductId||eanMatch?.id||'';
+ const createOption='__create_main_product__';
+ const linkOptions=`<option value="">Nessun collegamento</option>${state.products.map(p=>`<option value="${p.id}" ${p.id===suggestedLink?'selected':''}>${esc(p.name)}${p.ean?' · EAN '+esc(p.ean):''}</option>`).join('')}<option value="${createOption}">＋ Crea nuovo prodotto nel catalogo principale e collega</option>`;
+ const linkHint=state.products.length
+  ? '<p class="sub full">Seleziona un prodotto già esistente oppure crea una nuova scheda nel catalogo principale. Il collegamento permette di riutilizzare la stessa anagrafica tra catalogo, magazzino e confronti.</p>'
+  : '<p class="sub full">Il catalogo principale è ancora vuoto: scegli “Crea nuovo prodotto…” per generare automaticamente la scheda e collegarla a questo prodotto supermercato.</p>';
+ showModal(id?'Modifica prodotto supermercato':'Nuovo prodotto supermercato',`<div class="form-grid">${field('name','Nome prodotto','text',x.name||'','required',true)}${field('brand','Marca','text',x.brand||'')}${field('format','Formato / confezione','text',x.format||'')}${field('ean','Codice EAN','text',x.ean||'')}${field('category','Categoria','select',selectOpts(state.categories,x.category||state.categories[0]))}${field('linkedProductId','Collega al catalogo prodotti','select',linkOptions,'',true)}${linkHint}${field('fragrance','Fragranza / variante (facoltativa)','text',x.fragrance||'','list="fragranceSuggestions"')}${field('notes','Note','textarea',x.notes||'','',true)}</div>${imagePicker(x)}<div><datalist id="fragranceSuggestions"><option value="Lavanda e campanule"><option value="Vaniglia"><option value="Cocco"><option value="Fiori di cotone"><option value="Muschio bianco"><option value="Agrumi"><option value="Frutti rossi"><option value="Talco"><option value="Neutro / senza profumo"></datalist></div>`,async()=>{
+  const d=formData();
+  if(!d.name?.trim())return toast('Inserisci il nome del prodotto');
+  const imageData=await readProductImage(x.imageData);
+  const ean=String(d.ean||'').trim();
+  let linkedProductId=d.linkedProductId||state.products.find(p=>ean&&String(p.ean||'').trim()===ean)?.id||'';
+  if(d.linkedProductId===createOption){
+   const duplicate=state.products.find(p=>ean&&String(p.ean||'').trim()===ean);
+   if(duplicate){
+    linkedProductId=duplicate.id;
+   }else{
+    const mainProduct={id:uid(),name:d.name.trim(),brand:d.brand||'',format:d.format||'',ean,category:d.category||state.categories[0],fragrance:d.fragrance||'',notes:d.notes||'',imageData,baseCost:0,sellPrice:0};
+    state.products.push(mainProduct);
+    linkedProductId=mainProduct.id;
+   }
+  }
+  const obj={...x,...d,name:d.name.trim(),ean,linkedProductId,imageData,id:x.id||uid()};
+  if(x.id)state.marketProducts=state.marketProducts.map(y=>y.id===x.id?obj:y);else state.marketProducts.push(obj);
+  await persist();$('#modal').close();render();toast(linkedProductId?'Prodotto supermercato salvato e collegato':'Prodotto supermercato salvato');
+ });
 }
 function bindPricePreview(){
  const form=$('#modalForm'),price=form?.elements.price,quantity=form?.elements.quantity,unit=form?.elements.unit,target=$('#recordUnitPreview');

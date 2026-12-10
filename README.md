@@ -1,4 +1,4 @@
-# Catalogo Pro Mobile — revisione V11.1
+# Catalogo Pro Mobile — revisione V11.2
 
 Applicazione web mobile-first (PWA) per gestire:
 - catalogo prodotti generale e fotografie;
@@ -28,6 +28,7 @@ Le immagini vengono ridimensionate e compresse prima del salvataggio. La scelta 
 - Schede catalogo con nome, marca, categoria, formato e variante disposti su righe separate.
 - Compatibilità dei dati: mantenuti nome database, store IndexedDB e campi esistenti; schema dati portato a versione 8 senza cancellazioni.
 - Sintassi JavaScript con Node.js.
+- Test del flusso di creazione di una scheda nel catalogo principale dal modulo supermercati e verifica del collegamento tramite ID.
 - Migrazione automatica dell'elenco negozi per aggiungere Acqua & Sapone anche agli archivi già esistenti.
 - Confronto Amazon con tutti i negozi registrati, non soltanto MD.
 - Catalogo supermercati con riga dedicata per ogni negozio e accesso diretto alla registrazione del relativo prezzo.
