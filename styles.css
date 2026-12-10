@@ -40,3 +40,9 @@
 @media(max-width:390px){.photo-picker-wrap{align-items:flex-start}.photo-actions{width:100%}.catalog-card .row{align-items:center}}
 
 .unit-price-preview{display:flex;flex-direction:column;gap:6px;margin-top:8px}.unit-price-preview b{font-size:20px;color:var(--brand)}.unit-price-preview small{line-height:1.4}.subrow{font-size:12px;padding-left:8px;border-left:2px solid var(--line)}
+.store-price-list{margin:10px 0 12px;border-top:1px solid var(--line)}
+.store-price-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.store-price-info{min-width:0;flex:1}
+.store-price-info>b{display:block;font-size:13px}
+.store-price-info>small{display:block;font-size:11px;line-height:1.5;margin-top:3px;overflow-wrap:anywhere}
+.store-price-row .btn{flex-shrink:0;white-space:nowrap}

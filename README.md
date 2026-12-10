@@ -1,10 +1,10 @@
-# Catalogo Pro Mobile — revisione V11
+# Catalogo Pro Mobile — revisione V11.1
 
 Applicazione web mobile-first (PWA) per gestire:
 - catalogo prodotti generale e fotografie;
 - catalogo offerte Amazon, con prezzo promozionale, acquisto una tantum e Iscriviti e Risparmia;
-- catalogo indipendente dei prodotti dei supermercati e storico delle rilevazioni, con Acqua & Sapone incluso;
-- confronto Amazon / MD per pezzo, litro o chilogrammo, quando unità e contenuto sono compatibili;
+- catalogo indipendente dei prodotti dei supermercati e storico delle rilevazioni, con Acqua & Sapone incluso; collegamento facoltativo al catalogo prodotti principale tramite selezione o EAN;
+- confronto Amazon / tutti i supermercati registrati per pezzo, litro o chilogrammo, quando unità e contenuto sono compatibili;
 - acquisti, vendite, giacenze, rettifiche, budget e report;
 - eliminazione dei prodotti dai cataloghi, con conferma e gestione dei dati collegati;
 - backup e ripristino JSON.
@@ -26,10 +26,13 @@ Le immagini vengono ridimensionate e compresse prima del salvataggio. La scelta 
 - Selezione foto distinta tra libreria Foto/File e fotocamera, con rimozione della foto esistente.
 - Protezione da doppi tocchi sul pulsante Salva.
 - Schede catalogo con nome, marca, categoria, formato e variante disposti su righe separate.
-- Compatibilità dei dati: mantenuti nome database, store IndexedDB e campi esistenti; schema dati portato a versione 7 senza cancellazioni.
+- Compatibilità dei dati: mantenuti nome database, store IndexedDB e campi esistenti; schema dati portato a versione 8 senza cancellazioni.
 - Sintassi JavaScript con Node.js.
 - Migrazione automatica dell'elenco negozi per aggiungere Acqua & Sapone anche agli archivi già esistenti.
 - Confronto Amazon con tutti i negozi registrati, non soltanto MD.
+- Catalogo supermercati con riga dedicata per ogni negozio e accesso diretto alla registrazione del relativo prezzo.
+- Rilevazioni prezzo indipendenti per negozio e tipologia (ordinario/promozionale), mantenendo lo storico.
+- Importazione backup con normalizzazione dell’elenco negozi e inclusione di Acqua & Sapone.
 - Eliminazione con conferma nei cataloghi prodotti, Amazon e supermercati; pulizia delle rilevazioni e dei riferimenti collegati.
 - Coerenza di manifest, asset PWA e riferimenti locali.
 - Controlli statici sui flussi di salvataggio, confronto, importazione ed esportazione.
